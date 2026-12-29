@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>FolioTwin — Bilingual Word proofing</title>
+    <meta
+      name="description"
+      content="Format a Word manual, check adjacent English and Chinese paragraphs, and save an editable DOCX in your browser."
+    />
+    <!--css-->
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="38"
+          height="38"
+          viewBox="0 0 38 38"
+          aria-hidden="true"
+        >
+          <path fill="#bbefc7" d="M4 4Q17 4 20 10v25Q14 30 4 30z" />
+          <path fill="#b5a1fa" d="M35 4Q22 4 19 10v25Q25 30 35 30z" />
+          <path fill="#f5f1ff" d="M19 10Q23 3 30 0v25Q22 28 19 35z" />
+        </svg>
+        FolioTwin
+      </div>
+      <span class="sub" data-zh="双语文档排版与校对">Bilingual Word proofing</span>
+      <nav>
+        <button id="reset" data-zh="恢复样例">Reset example</button>
+        <button id="lang">中文</button>
+        <button id="open">
+          <svg viewBox="0 0 20 20"><path d="M2 16V4h6l2 2h8v10Zm0 0 2-7h15l-1 7" /></svg>
+          <span data-zh="打开 DOCX">Open DOCX</span>
+        </button>
+        <input type="file" hidden id="file" accept=".docx" />
+      </nav>
+    </header>
+    <main>
+      <section class="stage">
+        <div class="strip">
+          <div class="filename">
+            <svg viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM12 2v4h4M7 10h6m-6 4h5" /></svg>
+            <span id="filename"></span>
+          </div>
+          <div class="tabs">
+            <button id="old" data-zh="原稿">Original</button>
+            <button id="new" data-zh="排版后">Formatted</button>
+          </div>
+        </div>
+        <div id="paper" tabindex="0" aria-label="Document preview" data-hint="预览文档"></div>
+        <div class="proof">
+          <span data-zh="此处为内容预览。最终分页请在 Word 中复核。">
+            Layout preview. Check pagination in Word.
+          </span>
+          <button id="example" data-zh="下载原始样例">Sample DOCX ↓</button>
+        </div>
+      </section>
+      <aside>
+        <div id="properties">
+          <div class="optionline">
+            <h1 data-zh="排版设置">Typesetting</h1>
+            <select id="profile" aria-label="Spacing profile">
+              <option value="manual" data-zh="技术手册">Field manual</option>
+              <option value="compact" data-zh="紧凑版式">Compact</option>
+            </select>
+          </div>
+          <div class="choices">
+            <label>
+              <input type="checkbox" id="body" checked />
+              <span data-zh="标题与正文层级">Headings &amp; body text</span>
+            </label>
+            <label>
+              <input type="checkbox" id="tables" checked />
+              <span data-zh="表格样式和重复表头">Tables &amp; repeating headers</span>
+            </label>
+            <label>
+              <input type="checkbox" id="figures" checked />
+              <span data-zh="插图和题注对齐">Figures &amp; captions</span>
+            </label>
+          </div>
+          <div class="review">
+            <div class="optionline">
+              <h2 data-zh="双语复核">Bilingual review</h2>
+              <button id="undo" data-zh="↶ 撤销">↶ Undo</button>
+            </div>
+            <div id="meter"></div>
+            <div class="line"><div id="fill"></div></div>
+            <div id="issues"></div>
+          </div>
+          <div id="warning" hidden></div>
+          <details>
+            <summary data-zh="检查范围与隐私">What gets checked?</summary>
+            <p
+              data-zh="对比正文中相邻的英文、中文段落和表格末两列的数值、常见单位、变量。复杂段落仅提示。在 Word 中复核图号、域和公式。"
+            >
+              Checks numbers, common units and tokens in consecutive English and Chinese paragraphs or the
+              last two table cells. Rich text stays read-only. Review fields and equations in Word.
+            </p>
+            <p
+              data-zh="只在浏览器本地处理。支持标准 .docx，最大 18 MB。保留原有元数据和链接。请仅打开可信来源的文件。"
+            >
+              Processed locally. Standard DOCX only, up to 18 MB. Original metadata and links stay in your
+              copy. Use trusted documents.
+            </p>
+            <a
+              href="https://github.com/samuelnnorto-crypto/foliotwin-docx"
+              target="_blank"
+              rel="noopener"
+              data-zh="使用说明与源码 ↗"
+            >
+              Guide &amp; source ↗
+            </a>
+          </details>
+        </div>
+        <div class="export">
+          <button id="download">
+            <svg viewBox="0 0 20 20"><path d="M10 2v10m-4-3 4 4 4-4M3 14v3h14v-3" /></svg>
+            <span data-zh="保存排版后的 Word">Save formatted DOCX</span>
+          </button>
+          <button id="report" data-zh="检查表 CSV">QA report CSV</button>
+        </div>
+      </aside>
+    </main>
+    <dialog id="edit">
+      <form id="editForm">
+        <div class="optionline">
+          <h2 id="editTitle"></h2>
+          <button id="cancel" type="button" aria-label="Close" data-hint="关闭">×</button>
+        </div>
+        <label for="enText" data-zh="英文参照">English reference</label>
+        <div id="enText"></div>
+        <label for="zhText" data-zh="中文段落">Chinese text</label>
+        <textarea lang="zh-CN" id="zhText" rows="4" required></textarea>
+        <p data-zh="请先核对原始数据。只有你确认保存时才会修改文字。">
+          Check the source. Text changes only when you save it.
+        </p>
+        <div class="optionline">
+          <button type="button" id="fix" data-zh="填入样例修正">Use example fix</button>
+          <button id="save" class="solid" data-zh="保存并复查">Save &amp; recheck</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+    <!--js-->
+  </body>
+</html>

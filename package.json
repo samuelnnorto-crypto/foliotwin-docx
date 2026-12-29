@@ -1,0 +1,14 @@
+{
+  "name": "foliotwin-docx",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Format bilingual Word manuals and review EN–ZH discrepancies.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.cjs",
+    "check": "node scripts/build.mjs --check"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
